@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>America's Most Popular Dog Breeds</title>
+
+    <script src="https://d3js.org/d3.v3.min.js"></script>
+
+    <style>
+      body {
+        font-family: Arial;
+      }
+
+      .bar {
+        fill: steelblue;
+      }
+
+      .axis path,
+      .axis line {
+        fill: none;
+        stroke: black;
+        shape-rendering: crispEdges;
+      }
+
+      body {
+        font-family: Arial;
+        background-color: #f4f6f8;
+        margin: 0;
+        padding: 30px;
+      }
+
+      .container {
+        max-width: 1050px;
+        margin: 0 auto;
+        background-color: white;
+        padding: 30px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+      }
+
+      h1 {
+        text-align: center;
+        margin-bottom: 10px;
+      }
+
+      .container p {
+        text-align: center;
+        color: #555;
+      }
+
+      .controls {
+        text-align: center;
+        margin-top: 30px;
+        margin-bottom: 20px;
+      }
+
+      #yearSlider {
+        width: 500px;
+        vertical-align: middle;
+      }
+
+      #bar {
+        text-align: center;
+        overflow-x: auto;
+      }
+
+      #selectedYear {
+        font-size: 20px;
+        font-weight: bold;
+        margin-left: 10px;
+      }
+
+      .bar:hover {
+        fill: orange;
+      }
+
+      #tooltip {
+        position: absolute;
+        background-color: #333;
+        color: white;
+        padding: 12px;
+        border-radius: 5px;
+        font-size: 14px;
+        pointer-events: none;
+        display: none;
+        line-height: 1.6;
+      }
+
+      nav {
+        text-align: center;
+        padding-bottom: 15px;
+        border-bottom: 1px solid #ddd;
+        margin-bottom: 25px;
+      }
+
+      nav a {
+        color: steelblue;
+        text-decoration: none;
+        margin: 0 15px;
+        padding-bottom: 5px;
+      }
+
+      nav a.active {
+        font-weight: bold;
+        border-bottom: 2px solid steelblue;
+      }
+
+      nav a:hover {
+        color: #333;
+      }
+
+      .instructions {
+        max-width: 750px;
+        margin: 20px auto;
+        font-size: 14px;
+        line-height: 1.6;
+      }
+
+      footer {
+        border-top: 1px solid #ddd;
+        margin-top: 25px;
+        padding-top: 10px;
+        font-size: 12px;
+        text-align: center;
+      }
+
+      footer a {
+        color: steelblue;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <nav>
+        <a href="index.html" class="active">Visualization</a>
+        <a href="documentation.html">Documentation</a>
+      </nav>
+      <h1>America's Most Popular Dog Breeds</h1>
+      <p>Historical AKC Registration Data: 1926-2005</p>
+      <p class="instructions">
+        Use the slider to explore the ten most popular dog breeds from 1926 to
+        2005. Hover over a bar to view the breed's ranking and change in
+        popularity from the previous year.
+      </p>
+      <div class="controls">
+        <label for="yearSlider">Select Year:</label>
+
+        <input
+          type="range"
+          id="yearSlider"
+          min="1926"
+          max="2005"
+          step="1"
+          value="1926"
+        />
+
+        <span id="selectedYear">1926</span>
+      </div>
+
+      <div id="bar"></div>
+
+      <div id="tooltip"></div>
+
+      <footer>
+        <p>
+          Data Source:
+          <a href="https://doi.org/10.6084/m9.figshare.715895" target="_blank">
+            Historical AKC Registration Data
+          </a>
+        </p>
+
+        <p>
+          Registration counts represent AKC-registered dogs, not the entire
+          United States dog population.
+        </p>
+
+        <p>Shawn Schafer | N328 Data Visualization | Fall 2026</p>
+      </footer>
+    </div>
+
+    <script>
+      var allData = [];
+      var currentYear = 1926;
+
+      // Chart dimensions
+      var margin = { top: 20, right: 100, bottom: 50, left: 220 },
+        width = 960 - margin.left - margin.right,
+        height = 500 - margin.top - margin.bottom;
+
+      // Chart variables
+      var svg;
+      var xScale, yScale;
+      var xAxis, yAxis;
+      var xAxisGroup, yAxisGroup;
+
+      // Load data
+      d3.csv("AKC_Registrations_Historical.csv", function (error, data) {
+        if (error) throw error;
+
+        // Convert numeric values
+        data.forEach(function (d) {
+          d.year = +d.year;
+          d.registrations = +d.registrations;
+          d.rank = +d.rank;
+          d.previous_rank = d.previous_rank === "" ? null : +d.previous_rank;
+        });
+
+        allData = data;
+
+        setup();
+        attachEvents();
+        update();
+      });
+
+      // ================================
+      // Setup
+      // ================================
+
+      function setup() {
+        svg = d3
+          .select("#bar")
+          .append("svg")
+          .attr("width", width + margin.left + margin.right)
+          .attr("height", height + margin.top + margin.bottom)
+          .append("g")
+          .attr(
+            "transform",
+            "translate(" + margin.left + "," + margin.top + ")",
+          );
+
+        // Scales
+        xScale = d3.scale.linear().range([0, width]);
+
+        yScale = d3.scale.ordinal().rangeRoundBands([0, height], 0.2);
+
+        // Axes
+        xAxis = d3.svg
+          .axis()
+          .scale(xScale)
+          .orient("bottom")
+          .ticks(5)
+          .tickFormat(d3.format(",d"));
+
+        yAxis = d3.svg.axis().scale(yScale).orient("left");
+
+        // Axis groups
+        xAxisGroup = svg
+          .append("g")
+          .attr("class", "axis")
+          .attr("transform", "translate(0," + height + ")");
+
+        yAxisGroup = svg.append("g").attr("class", "axis");
+
+        // X-axis label
+        svg
+          .append("text")
+          .attr("x", width / 2)
+          .attr("y", height + 40)
+          .style("text-anchor", "middle")
+          .text("Number of AKC Registrations");
+      }
+
+      // ================================
+      // Controls
+      // ================================
+
+      function attachEvents() {
+        d3.select("#yearSlider").on("input", function () {
+          currentYear = +this.value;
+
+          d3.select("#selectedYear").text(currentYear);
+
+          update();
+        });
+      }
+
+      // ================================
+      // Update
+      // ================================
+
+      function update() {
+        // Filter data by year
+        var filtered = allData.filter(function (d) {
+          return d.year === currentYear;
+        });
+
+        // Sort by registrations
+        filtered.sort(function (a, b) {
+          return b.registrations - a.registrations;
+        });
+
+        // Select top 10 breeds
+        var barData = filtered.slice(0, 10);
+
+        // Update scale domains
+        xScale
+          .domain([
+            0,
+            d3.max(barData, function (d) {
+              return d.registrations;
+            }),
+          ])
+          .nice(5);
+
+        yScale.domain(
+          barData.map(function (d) {
+            return d.breed;
+          }),
+        );
+
+        // Update axes
+        xAxisGroup.call(xAxis);
+        yAxisGroup.call(yAxis);
+
+        // Bind data
+        var bars = svg.selectAll(".bar").data(barData);
+
+        // Enter
+        bars.enter().append("rect").attr("class", "bar");
+
+        // Update
+        bars
+          .attr("x", 0)
+          .attr("y", function (d) {
+            return yScale(d.breed);
+          })
+          .attr("width", function (d) {
+            return xScale(d.registrations);
+          })
+          .attr("height", yScale.rangeBand())
+          .on("mouseover", function (d) {
+            var change;
+            var previousRank;
+
+            if (d.previous_rank === null) {
+              previousRank = "N/A";
+              change = "No previous data";
+            } else {
+              previousRank = d.previous_rank;
+
+              var difference = d.previous_rank - d.rank;
+
+              if (difference > 0) {
+                change = "Up " + difference;
+              } else if (difference < 0) {
+                change = "Down " + Math.abs(difference);
+              } else {
+                change = "No change";
+              }
+            }
+
+            d3.select("#tooltip")
+              .style("display", "block")
+              .html(
+                "<strong>" +
+                  d.breed +
+                  "</strong><br>" +
+                  "Current Rank: " +
+                  d.rank +
+                  "<br>" +
+                  "Previous Rank: " +
+                  previousRank +
+                  "<br>" +
+                  "Change: " +
+                  change,
+              );
+          })
+          .on("mousemove", function () {
+            d3.select("#tooltip")
+              .style("left", d3.event.pageX + 15 + "px")
+              .style("top", d3.event.pageY + 15 + "px");
+          })
+          .on("mouseout", function () {
+            d3.select("#tooltip").style("display", "none");
+          });
+
+        // Exit
+        bars.exit().remove();
+
+        // Registration labels
+        var labels = svg.selectAll(".barLabel").data(barData);
+
+        labels.enter().append("text").attr("class", "barLabel");
+
+        labels
+          .attr("x", function (d) {
+            return xScale(d.registrations) + 5;
+          })
+          .attr("y", function (d) {
+            return yScale(d.breed) + yScale.rangeBand() / 2;
+          })
+          .attr("dy", ".35em")
+          .text(function (d) {
+            return d3.format(",d")(d.registrations);
+          });
+
+        labels.exit().remove();
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Project Documentation</title>
+
+    <style>
+      body {
+        font-family: Arial;
+        background-color: #f4f6f8;
+        margin: 0;
+        padding: 30px;
+      }
+
+      .container {
+        max-width: 1050px;
+        margin: 0 auto;
+        background-color: white;
+        padding: 30px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+      }
+
+      nav {
+        text-align: center;
+        padding-bottom: 15px;
+        border-bottom: 1px solid #ddd;
+        margin-bottom: 25px;
+      }
+
+      nav a {
+        color: steelblue;
+        text-decoration: none;
+        margin: 0 15px;
+        padding-bottom: 5px;
+      }
+
+      nav a.active {
+        font-weight: bold;
+        border-bottom: 2px solid steelblue;
+      }
+
+      nav a:hover {
+        color: #333;
+      }
+
+      h1 {
+        text-align: center;
+        margin-bottom: 10px;
+      }
+
+      h2 {
+        color: steelblue;
+        margin-top: 35px;
+        border-bottom: 1px solid #ddd;
+        padding-bottom: 10px;
+      }
+
+      p {
+        line-height: 1.7;
+      }
+
+      .subtitle {
+        text-align: center;
+        color: #555;
+      }
+
+      figure {
+        text-align: center;
+        margin: 25px 0;
+      }
+
+      figure img {
+        max-width: 100%;
+        height: auto;
+        border: 1px solid #ddd;
+      }
+
+      figcaption {
+        font-size: 14px;
+        color: #555;
+        margin-top: 10px;
+      }
+
+      .video {
+        text-align: center;
+        margin: 25px 0;
+      }
+
+      footer {
+        border-top: 1px solid #ddd;
+        margin-top: 30px;
+        padding-top: 10px;
+        font-size: 12px;
+        text-align: center;
+      }
+
+      a {
+        color: steelblue;
+      }
+
+      .image-row {
+        display: flex;
+        gap: 15px;
+      }
+
+      .image-row img {
+        flex: 1;
+        object-fit: cover;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <nav>
+        <a href="index.html">Visualization</a>
+        <a href="documentation.html" class="active">Documentation</a>
+      </nav>
+
+      <h1>Project Documentation</h1>
+
+      <p class="subtitle">America's Most Popular Dog Breeds: 1926-2005</p>
+
+      <h2>Project Overview</h2>
+
+      <p>
+        As an animal lover I thought it would be fun to create a visualization
+        that shows the most popular dog breeds based off of AKC registrations
+        over time. This chart shows the top 10 most registered breeds from 1926
+        to 2005. It has a slider at the top of the chart where you can change
+        the year and the chart will update automatically. If you hover over the
+        bars you will see that breed's current ranking for the year, it's
+        previous year rank and whether or not the ranking has gone up or down.
+      </p>
+
+      <h2>Design Process</h2>
+
+      <figure class="image-row">
+        <img src="img/IMG_6277.jpg" width="300" height="300" />
+
+        <img src="img/IMG_6279.jpg" width="300" height="300" />
+
+        <img src="img/IMG_6281.jpg" width="300" height="300" />
+      </figure>
+
+      <p>
+        When I first started trying to figure out how I wanted the visualization
+        to look, I was going to just do a bar chart with registration numbers on
+        the y-axis and the dog breeds on the x-axis, along with buttons on the
+        bottom for each decade from 1930 to 2000. This is what is displayed in
+        the first sketch.
+      </p>
+
+      <p>
+        After playing around with the coding a little bit the buttons seem to be
+        out of place there was just to many of them so that's when I came up
+        with the idea of doing a slider instead. This is shown in the 2nd
+        sketch. I worked on this design for a while over the course of a few
+        days and then I decided it would be easier to understand if I did a
+        horizontal bar chart instead of a vertical one.
+      </p>
+
+      <p>
+        The final image shows a my final rough idea and that is what I
+        ultimately went with. I did however end up making it the top 10 and
+        added a hover effect that was sort of a last minute idea.
+      </p>
+
+      <h2>Design Rationale</h2>
+
+      <figure class="image-row">
+        <img src="img/finalimage.png" width="300" height="300" />
+      </figure>
+
+      <p>
+        I used a horizontal bar chart because I thought it was much better at
+        comparing the number of registrations for each dog breed. The horizontal
+        orientation also provides sufficient space to display longer breed names
+        without having to rotate or abbreviate them. I limited the visualization
+        to the ten most popular breeds for each year and arranged them in
+        descending order so that users can quickly identify the most popular
+        breeds without being overwhelmed by the amount of data available. I
+        chose to use a consistent blue color for all of the bars because color
+        was not necessary to differentiate between breeds. I did consider using
+        red and green to indicate whether a breed's popularity had increased or
+        decreased from the previous year, but I ultimately decided against it
+        because it would have added unnecessary complexity to the visualization.
+        When a user hovers over a bar, it changes to orange to provide visual
+        feedback and draw attention to the selected breed. I also included
+        registration totals at the end of each bar so users can easily determine
+        the exact values without having to estimate them using the x-axis. Given
+        that the dataset spans 80 years, I decided that a slider would be the
+        most practical means of allowing users to explore the data.
+        Additionally, I incorporated tooltips that display the current ranking,
+        previous year's ranking, and any change in ranking. This allows me to
+        present additional information without unnecessarily cluttering the
+        visualization.
+      </p>
+
+      <h2>Data Exploration</h2>
+
+      <p>
+        One of the main questions I was interested in is "What dog breeds were
+        popular in the early part of the 20th century that fell out of favor
+        later on?" To my surprise There were quite a few. Boston Terrier for
+        example was #2 in 1926 but wasn't even in the top 10 in 2005. Other
+        breeds that follow this same pattern is the Fox Terrier, and Chow Chow.
+      </p>
+
+      <p>
+        On the flip side of that German Shepherds were #1 in 1926 and in 2005
+        they were still in the top 5.
+      </p>
+
+      <figure class="image-row">
+        <img src="img/1926.png" width="300" height="300" />
+
+        <img src="img/2005.png" width="300" height="300" />
+      </figure>
+
+      <h2>Video Demonstration</h2>
+
+      <div class="video">
+        
+      </div>
+
+      
+
+      <h2>Data Source</h2>
+
+      <p>
+        <a href="https://doi.org/10.6084/m9.figshare.715895" target="_blank">
+          American Kennel Club Breed Popularity Statistics
+        </a>
+      </p>
+
+      <footer>
+        <p>Shawn Schafer | N328 Data Visualization | Fall 2026</p>
+      </footer>
+    </div>
+  </body>
+</html>
